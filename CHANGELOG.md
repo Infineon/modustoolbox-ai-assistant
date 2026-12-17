@@ -2,6 +2,30 @@
 
 All notable user facing changes to this project will be documented in this file. The format is based on [Keep a Changelog](http://keepachangelog.com/)
 
+## 0.9.0 - 2026-12-09
+
+### Skills and Device Guidance
+
+- Added PSOC™ Control C3 PSC3P8/M8/P7/M7 support: agent instructions and workspace overview for the main CM33 + PPCA multi-core layout, and skills for PPCA boot and allocation, ATOP analog, EPU trigger chains, Device Configurator, and debug. Replaces the earlier limitation notice for these variants.
+- Improved skill selection for boards and MCUs without a specific manifest match: generic skills are deployed as a fallback, and project planning identifies when its guidance is generic.
+- Improved Device Configurator guidance with a device-neutral fallback and PSOC™ Edge E84-specific instructions.
+- Added a TRAVEO™ T2G multi-core setup skill for creating a custom CM0+ project that starts the CM7 application cores or the CM4 application core.
+- Added TRAVEO™ T2G guidance for IPC driver messaging between the CM0+ and CM7 or CM4 cores, including word exchange, buffer hand-off, request/reply, and routing values from multiple cores to the debug UART owner.
+- Clarified TRAVEO™ T2G SMIF guidance for external-flash programming, including when XIP programming settings apply.
+- The AI assistant can now diagnose crashes on boards debugged through a SEGGER J-Link probe, with no OpenOCD configuration. It detects the probe from the project's `BSP_PROGRAM_INTERFACE` and `launch.json`, attaches to the selected core without resetting it, and reports the fault, its source line, and the call stack. It also checks that the core it read is the core you asked for. Validated on PSOC™ Control C3 and PSOC™ 6. J-Link support covers fault analysis only: scripted board reset still needs KitProg3 (use the board's reset button with J-Link), and J-Link breakpoint workflows are not included.
+
+### Fixes and Reliability
+
+- Security: the AI Assistant's MCP server and its connections to the extension now accept connections only from the local computer. Previously, other devices on the same network could reach the MCP server and run builds or ModusToolbox tools when Windows Firewall allowed it.
+- Restored the automatic handoff from AI-assisted project planning to the newly created project on current VS Code and Copilot Chat versions. The project opens in place of the planning workspace and the plan loads into a new chat, so it uses the project's newly generated AI instructions and skills. If the handoff can't run, the assistant points you to **Open Workspace and Continue Work** in the Command Palette, which opens the project in a new window and also loads the plan.
+- Fixed the AI-assisted project planning workspace losing its skills on Windows. Starting AI project creation again, or updating the extension, while a planning chat was open could fail with "EPERM: operation not permitted" and leave the planning workspace empty. The planning workspace is now updated in place.
+- Files the assistant writes to a project's `.modustoolbox` folder are now ignored by git. The previous `.gitignore` pattern had no effect.
+- The plan from AI-assisted project planning now reaches the new project even when it opens in a different VS Code profile. If the plan can't be loaded into chat, you can retry. A project whose plan was never run offers to run it.
+- Fixed AI-assisted project creation failing when ModusToolbox is installed outside the default location (for example `C:\Infineon\Tools\ModusToolbox`), because the AI Assistant's MCP server couldn't start. The MCP server now also finds ModusToolbox installations registered with the Infineon Developer Center. Setting `CY_TOOLS_PATHS` still takes priority.
+- The extension requires VS Code 1.109 or later, where agent skills are enabled by default. VS Code 1.149 or later is recommended for the most reliable AI Assistant experience.
+
+- Improved AI instructions generation: it now reports success and failure accurately, shares overlapping requests instead of running them twice, avoids duplicate error messages, and lets other extensions check readiness and generation results.
+
 ## 0.8.0 - 2026-10-23
 
 ### Skills and Device Guidance
